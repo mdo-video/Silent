@@ -55,20 +55,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Installa librerie
-        run: pip install pyinstaller numpy pyaudiowpatch
+      - name: Installa librerie Material 3
+        run: python -m pip install -r desktop/requirements.txt
       - name: Numero di build
         shell: bash
-        run: echo "BUILD = ${{ needs.prep.outputs.build }}" > pc/build_info.py
-      - name: Compila EXE
-        shell: bash
+        run: echo "BUILD = ${{ needs.prep.outputs.build }}" > desktop/build_info.py
+      - name: Test motore e interfaccia Flet
         run: |
-          cd pc
-          pyinstaller --onefile --windowed --name Silent-PC --icon silent.ico --add-data "silent.ico;." --collect-all pyaudiowpatch Silent.py
+          python -m compileall -q desktop
+          python desktop/main.py --self-test
+      - name: Compila EXE Material 3
+        shell: pwsh
+        run: |
+          flet pack desktop/main.py --name Silent-PC --icon pc/silent.ico --add-data "pc/silent.ico:." --pyinstaller-build-args=--collect-all=pyaudiowpatch --yes
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verifica EXE e runtime incorporato
+        shell: pwsh
+        run: |
+          $marker = Join-Path $PWD "silent-self-test.ok"
+          $p = Start-Process -FilePath "dist/Silent-PC.exe" -ArgumentList @("--self-test", "`"$marker`"") -PassThru
+          if (-not $p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; throw "Timeout test EXE" }
+          if ($p.ExitCode -ne 0 -or -not (Test-Path $marker)) { throw "Test EXE fallito" }
       - uses: actions/upload-artifact@v4
         with:
           name: Silent-PC-EXE
-          path: pc/dist/Silent-PC.exe
+          path: dist/Silent-PC.exe
 
   release:
     needs: [prep, android, windows]
