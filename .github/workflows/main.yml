@@ -21,8 +21,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Estrai progetto
-        run: unzip -oq Silent.zip
+      - name: Estrai progetto con permessi standard
+        run: |
+          python3 -m zipfile -t Silent.zip
+          python3 -m zipfile -e Silent.zip .
+          test -r gradle.properties
+          test -r app/build.gradle.kts
+          test -r silent-key.jks
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -67,7 +72,7 @@ jobs:
 
   release:
     needs: [prep, android, windows]
-    if: ${{ !cancelled() && needs.android.result == 'success' }}
+    if: ${{ !cancelled() && needs.android.result == 'success' && needs.windows.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -75,7 +80,6 @@ jobs:
           name: Silent-APK
           path: out
       - uses: actions/download-artifact@v4
-        continue-on-error: true
         with:
           name: Silent-PC-EXE
           path: out
@@ -83,8 +87,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          files=(out/Silent.apk)
-          if [ -f out/Silent-PC.exe ]; then files+=(out/Silent-PC.exe); fi
+          test -s out/Silent.apk
+          test -s out/Silent-PC.exe
+          files=(out/Silent.apk out/Silent-PC.exe)
           gh release create "b${{ needs.prep.outputs.build }}" "${files[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
