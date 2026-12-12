@@ -13,12 +13,12 @@ import flet as ft
 import engine as core
 
 VERSION = "3.0.0"
-SEED = "#FF9F43"
-BG = "#11151D"
-SURFACE = "#1C2330"
-MUTED = "#AEBACD"
+SEED = "#BCA5F5"
+BG = "#171321"
+SURFACE = "#252035"
+MUTED = "#C3BBD2"
 GREEN = "#9EE2B6"
-INK = "#F2F4FA"
+INK = "#F5F1FC"
 ORANGE = "#FFD0A0"
 I = ft.Icons
 
@@ -27,7 +27,7 @@ def label(text, size=13, color=None, weight=None):
 
 def panel(*items, padding=16):
     return ft.Container(
-        bgcolor=SURFACE, border_radius=24, padding=padding,
+        bgcolor=SURFACE, border_radius=24, padding=padding, border=ft.border.all(1, "#40364F"),
         content=ft.Column(list(items), spacing=12, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
     )
 
@@ -100,20 +100,20 @@ class Desktop:
                                         on_click=self.toggle_listen)
         self.send = ft.FilledButton("Avvia invio", icon=I.CAST, on_click=self.toggle_sender)
         self.audio_status = label("Trasmissione disattivata", 12, MUTED)
-        self.level = ft.ProgressBar(value=0, height=6, color=SEED, bgcolor="#394454")
+        self.level = ft.ProgressBar(value=0, height=6, color=SEED, bgcolor="#4A405F")
         self.level_label = label("Livello 0 / soglia 40", 11, MUTED)
         self.message = label("", 12, ORANGE)
         self.message.visible = False
         header = ft.Row([
-            ft.Container(width=44, height=44, border_radius=16, bgcolor="#533D29",
-                         alignment=ft.alignment.center, content=ft.Icon(I.PAUSE_ROUNDED, color=ORANGE, size=28)),
+            ft.Container(width=44, height=44, border_radius=16, bgcolor="#3B2E57",
+                         alignment=ft.alignment.center, content=ft.Icon(I.PAUSE_ROUNDED, color=SEED, size=28)),
             ft.Column([label("Silent", 25, INK, ft.FontWeight.BOLD), self.connection], spacing=0, expand=True),
             ft.IconButton(icon=I.REFRESH_ROUNDED, tooltip="Aggiornamenti", on_click=lambda e:self.navigate(2)),
         ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
         self.home = ft.Column([
-            panel(label("Modalita di lavoro", 15, INK, ft.FontWeight.W_600),
+            panel(label("Modalità di lavoro", 15, INK, ft.FontWeight.W_600),
                   self.mode, self.mode_caption),
-            panel(ft.Row([ft.Container(content=self.state_icon, bgcolor="#303B4C", border_radius=16,
+            panel(ft.Row([ft.Container(content=self.state_icon, bgcolor="#362D4A", border_radius=16,
                                         width=48,height=48, alignment=ft.alignment.center),
                           ft.Column([self.state,self.state_detail], expand=True, spacing=3)]),
                   ft.Row([self.pause,self.play,self.toggle_media], alignment=ft.MainAxisAlignment.CENTER),
@@ -173,7 +173,7 @@ class Desktop:
         ],spacing=12)
         self.content = ft.Column([self.home],expand=True,scroll=ft.ScrollMode.AUTO,
                                  horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
-        self.navigation = ft.NavigationBar(selected_index=0,
+        self.navigation = ft.NavigationBar(selected_index=0, bgcolor=SURFACE, indicator_color="#45365F",
             destinations=[
                 ft.NavigationBarDestination(icon=I.HOME_OUTLINED,selected_icon=I.HOME,label="Telecomando"),
                 ft.NavigationBarDestination(icon=I.INSIGHTS_OUTLINED,selected_icon=I.INSIGHTS,label="Report"),
@@ -182,7 +182,7 @@ class Desktop:
         self.page.add(ft.Column([
             ft.Container(content=header,padding=ft.padding.only(left=20,right=14,top=14,bottom=8)),
             ft.Container(content=self.content,padding=ft.padding.symmetric(horizontal=16),expand=True),
-            self.navigation],spacing=6,expand=True))
+            ft.Container(content=self.navigation, border_radius=26, clip_behavior=ft.ClipBehavior.ANTI_ALIAS, border=ft.border.all(1,"#40364F"), margin=ft.margin.only(left=12,right=12,bottom=10))],spacing=6,expand=True))
         self.update_ui()
 
     def make_slider(self,key,lo,hi,step,value):
@@ -419,7 +419,7 @@ class Desktop:
             ft.Column([ft.Row([label(core.day_label(iso,i),12,INK),
                               label(core.fmt_dur(w)+" / "+core.fmt_dur(p),11,MUTED)],
                              alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
-                       ft.ProgressBar(value=core.pct_work(w,p)/100,color=SEED,bgcolor="#394454",height=6)],
+                       ft.ProgressBar(value=core.pct_work(w,p)/100,color=SEED,bgcolor="#4A405F",height=6)],
                       spacing=4)
             for i,(iso,w,p) in enumerate(self.days)]
 

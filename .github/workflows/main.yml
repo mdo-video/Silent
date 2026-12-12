@@ -28,6 +28,7 @@ jobs:
           test -r gradle.properties
           test -r app/build.gradle.kts
           test -r silent-key.jks
+          python3 tools/apply_fluid_android.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

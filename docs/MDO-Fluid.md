@@ -1,0 +1,2 @@
+# MDO Fluid 1.0 — Silent
+Violet identity on desktop and Android. Opaque layered surfaces, soft 1-unit borders, 20–26 unit corners, legible secondary text. Green retains positive/audio status role; warm orange remains a desktop warning role. No changes to audio monitoring, transport, modes, remote control, signing or stored configuration. Android resources are overlaid after extraction from Silent.zip in CI.
