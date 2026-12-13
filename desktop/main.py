@@ -12,7 +12,7 @@ from pathlib import Path
 import flet as ft
 import engine as core
 
-VERSION = "3.0.0"
+VERSION = "3.0.1"
 SEED = "#BCA5F5"
 BG = "#171321"
 SURFACE = "#252035"
@@ -27,7 +27,9 @@ def label(text, size=13, color=None, weight=None):
 
 def panel(*items, padding=16):
     return ft.Container(
-        bgcolor=SURFACE, border_radius=24, padding=padding, border=ft.border.all(1, "#40364F"),
+        gradient=ft.LinearGradient(begin=ft.alignment.top_left, end=ft.alignment.bottom_right,
+                                   colors=["#2D263E", SURFACE]),
+        border_radius=24, padding=padding, border=ft.border.all(1, "#40364F"),
         content=ft.Column(list(items), spacing=12, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
     )
 
@@ -89,12 +91,12 @@ class Desktop:
         self.state = label("Ascolto disattivato", 18, INK, ft.FontWeight.W_600)
         self.state_detail = label("", 12, MUTED)
         self.state_icon = ft.Icon(I.HEADPHONES_OUTLINED, size=25, color=MUTED)
-        self.play = ft.IconButton(icon=I.PLAY_ARROW_ROUNDED, icon_size=30, tooltip="Riproduci",
-                                  disabled=True, on_click=lambda e:self.transport(False))
-        self.pause = ft.IconButton(icon=I.PAUSE_ROUNDED, icon_size=30, tooltip="Pausa",
-                                   disabled=True, on_click=lambda e:self.transport(True))
+        self.play = ft.FilledTonalButton("Riproduci", icon=I.PLAY_ARROW_ROUNDED,
+                                  expand=True, disabled=True, on_click=lambda e:self.transport(False))
+        self.pause = ft.FilledTonalButton("Pausa", icon=I.PAUSE_ROUNDED,
+                                   expand=True, disabled=True, on_click=lambda e:self.transport(True))
         self.toggle_media = ft.OutlinedButton("Play / Pausa", icon=I.PLAY_CIRCLE_OUTLINE,
-                                               visible=False, disabled=True,
+                                               visible=False, expand=True, disabled=True,
                                                on_click=lambda e:self.transport(True))
         self.listen = ft.OutlinedButton("Avvia ascolto", icon=I.HEARING, disabled=True,
                                         on_click=self.toggle_listen)
@@ -116,7 +118,7 @@ class Desktop:
             panel(ft.Row([ft.Container(content=self.state_icon, bgcolor="#362D4A", border_radius=16,
                                         width=48,height=48, alignment=ft.alignment.center),
                           ft.Column([self.state,self.state_detail], expand=True, spacing=3)]),
-                  ft.Row([self.pause,self.play,self.toggle_media], alignment=ft.MainAxisAlignment.CENTER),
+                  ft.Row([self.pause,self.play,self.toggle_media], spacing=8, alignment=ft.MainAxisAlignment.CENTER),
                   self.listen),
             panel(ft.Row([ft.Column([label("Audio PC", 15, INK, ft.FontWeight.W_600),
                                     self.audio_status], spacing=3, expand=True), self.send]),
@@ -575,9 +577,21 @@ def self_test():
     status["set"]["suspended"]=True
     app.update_ui()
     assert app.mode.selected=={"free"} and not app.mode.disabled
+    app.mode.selected={"editing"}
+    app.change_mode(SimpleNamespace(control=app.mode))
+    assert sent[-1]=={"cmd":"set","suspended":False} and app.mode.disabled
+    status["set"]["suspended"]=False
+    app.update_ui()
+    assert app.mode.selected=={"editing"} and not app.mode.disabled
+    assert app.play.text=="Riproduci" and app.pause.text=="Pausa"
     app.navigate(1);app.navigate(2);app.navigate(0)
     app.transport(True)
     assert sent[-1]=={"cmd":"test_pause"}
+    app.transport(False)
+    assert sent[-1]=={"cmd":"test_play"}
+    app.ctrl.status=lambda:None
+    app.update_ui()
+    assert app.play.disabled and app.pause.disabled and app.mode.disabled
     if len(sys.argv)>2:
         Path(sys.argv[2]).write_text("OK",encoding="utf-8")
 
