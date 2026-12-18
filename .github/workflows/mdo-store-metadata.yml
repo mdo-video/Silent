@@ -1,0 +1,15 @@
+name: Publish MDO Store update
+on:
+  workflow_run:
+    workflows: ['Build APK e EXE']
+    types: [completed]
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  metadata:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    uses: mdo-video/MDO-App-Store/.github/workflows/release-metadata.yml@main
